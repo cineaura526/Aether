@@ -23,6 +23,7 @@ jobs:
           sed -i 's|</application>|<service android:name="com.pravera.flutter_foreground_task.service.ForegroundService" android:foregroundServiceType="microphone" android:exported="false"/></application>|' $M
           sed -i 's/color: muted/color: Colors.white70/' lib/main.dart
           flutter pub get
+          find "${PUB_CACHE:-$HOME/.pub-cache}" -path '*/android/build.gradle*' -exec sed -i -E 's/(compileSdk(Version)?[ =]+)3[0-5]\b/\136/' {} +
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
