@@ -21,6 +21,7 @@ jobs:
           sed -i 's|<queries>|<queries><intent><action android:name="android.speech.RecognitionService"/></intent><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>|' $M
           sed -i 's|android:label="aether"|android:label="AETHER"|' $M
           sed -i 's|</application>|<service android:name="com.pravera.flutter_foreground_task.service.ForegroundService" android:foregroundServiceType="microphone" android:exported="false"/></application>|' $M
+          sed -i 's/color: muted/color: Colors.white70/' lib/main.dart
           flutter pub get
           flutter build apk --release
       - uses: actions/upload-artifact@v4
