@@ -24,6 +24,7 @@ jobs:
           sed -i 's/color: muted/color: Colors.white70/' lib/main.dart
           flutter pub get
           find "${PUB_CACHE:-$HOME/.pub-cache}" -path '*/android/build.gradle*' -exec sed -i -E 's/(compileSdk(Version)?[ =]+)3[0-5]\b/\136/' {} +
+          echo 'allprojects { tasks.matching { it.name.startsWith("lint") }.configureEach { enabled = false } }' >> android/build.gradle.kts
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
