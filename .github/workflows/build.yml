@@ -1,0 +1,29 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - run: unzip -o aether-v6.zip
+      - name: Build
+        working-directory: aether
+        run: |
+          flutter create --platforms=android --org com.athulkrishna .
+          M=android/app/src/main/AndroidManifest.xml
+          for p in INTERNET RECORD_AUDIO READ_CONTACTS CALL_PHONE FOREGROUND_SERVICE FOREGROUND_SERVICE_MICROPHONE POST_NOTIFICATIONS; do
+            sed -i "s|<application|<uses-permission android:name=\"android.permission.$p\"/>\n    <application|" $M
+          done
+          sed -i 's|<queries>|<queries><intent><action android:name="android.speech.RecognitionService"/></intent><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>|' $M
+          sed -i 's|android:label="aether"|android:label="AETHER"|' $M
+          sed -i 's|</application>|<service android:name="com.pravera.flutter_foreground_task.service.ForegroundService" android:foregroundServiceType="microphone" android:exported="false"/></application>|' $M
+          flutter pub get
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aether-apk
+          path: aether/build/app/outputs/flutter-apk/app-release.apk
